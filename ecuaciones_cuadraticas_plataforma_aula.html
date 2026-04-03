@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plataforma de Ecuaciones Cuadráticas | Aula</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ee; --text:#122033; --muted:#526173;
+    --primary:#0f766e; --primary-2:#115e59; --soft:#dff7f3; --ok:#15803d; --okbg:#dcfce7;
+    --bad:#b91c1c; --badbg:#fee2e2; --warn:#b45309; --shadow:0 10px 24px rgba(18,32,51,.08);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,var(--primary),#14b8a6);color:#fff;padding:22px 18px}
+  header h1{margin:0 0 6px;font-size:clamp(1.6rem,3vw,2.5rem)}
+  header p{margin:0;opacity:.95}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px}
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card .inner{padding:18px}
+  h2,h3{margin:0 0 10px}
+  .controls label{display:block;font-weight:bold;margin:10px 0 6px}
+  input,select,button,textarea{
+    font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;
+  }
+  textarea{min-height:80px;resize:vertical}
+  button{cursor:pointer;background:#fff}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  button.secondary{background:#fff;color:var(--primary-2)}
+  button.ghost{background:#f8fafc}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .pillrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .pill{padding:10px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:bold}
+  .small{font-size:.93rem;color:var(--muted)}
+  .section-title{padding:16px 18px;border-bottom:1px solid var(--line)}
+  .progress{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--primary),#2dd4bf)}
+  .question{padding:18px;border-bottom:1px solid var(--line)}
+  .question:last-child{border-bottom:none}
+  .qhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .badge{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--primary-2);font-weight:bold}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .option{text-align:left;min-height:62px;background:#fff;border:2px solid #e5e7eb}
+  .option:hover{border-color:#5eead4;background:#f0fdfa}
+  .option.correct{background:var(--okbg);border-color:#86efac}
+  .option.incorrect{background:var(--badbg);border-color:#fca5a5}
+  .feedback{display:none;margin-top:10px;padding:12px;border-radius:12px}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--okbg);color:#166534;border:1px solid #86efac}
+  .feedback.bad{background:var(--badbg);color:#991b1b;border:1px solid #fca5a5}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:.95rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mono{font-family:Consolas,monospace}
+  .hidden{display:none}
+  .note{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;color:#9a3412}
+  @media (max-width:920px){.grid{grid-template-columns:1fr}.options{grid-template-columns:1fr}.two,.btnrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Plataforma de Ecuaciones Cuadráticas</h1>
+    <p>Modo estudiante y modo profesor, con estadísticas locales, distractores intencionados y resultados guardados en el navegador.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <aside class="card">
+      <div class="inner controls">
+        <h2>Configuración</h2>
+
+        <label for="mode">Modo</label>
+        <select id="mode">
+          <option value="student">Estudiante</option>
+          <option value="teacher">Profesor</option>
+        </select>
+
+        <div id="studentControls">
+          <label for="studentName">Nombre del estudiante</label>
+          <input id="studentName" placeholder="Ej.: Martina Soto" />
+
+          <div class="two">
+            <div>
+              <label for="difficulty">Dificultad</label>
+              <select id="difficulty">
+                <option value="basic">Básico</option>
+                <option value="medium">Intermedio</option>
+                <option value="advanced">Avanzado</option>
+              </select>
+            </div>
+            <div>
+              <label for="questionCount">Cantidad</label>
+              <select id="questionCount">
+                <option>8</option>
+                <option selected>10</option>
+                <option>12</option>
+                <option>15</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="timeLimit">Tiempo por intento</label>
+          <select id="timeLimit">
+            <option value="0">Sin límite</option>
+            <option value="180">3 minutos</option>
+            <option value="300" selected>5 minutos</option>
+            <option value="480">8 minutos</option>
+          </select>
+
+          <div class="btnrow">
+            <button class="primary" id="startBtn">Iniciar</button>
+            <button class="secondary" id="resetBtn">Reiniciar</button>
+          </div>
+
+          <div class="pillrow">
+            <div class="pill" id="timerPill">Tiempo: 00:00</div>
+            <div class="pill" id="scorePill">Puntaje: 0/0</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="small" id="progressText">Progreso: 0%</div>
+            <div class="progress"><div class="bar" id="progressBar"></div></div>
+          </div>
+
+          <div style="margin-top:16px">
+            <h3>Apoyo conceptual</h3>
+            <div class="small">Para <span class="mono">x² + bx + c = 0</span>, busca dos números que:</div>
+            <ul class="small">
+              <li>se multipliquen y den <strong>c</strong></li>
+              <li>se sumen y den <strong>b</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="teacherControls" class="hidden">
+          <label for="teacherNotes">Observaciones del curso</label>
+          <textarea id="teacherNotes" placeholder="Escribe observaciones generales del grupo"></textarea>
+          <div class="btnrow">
+            <button class="primary" id="exportBtn">Exportar estadísticas CSV</button>
+            <button class="secondary" id="clearStatsBtn">Borrar estadísticas</button>
+          </div>
+          <div class="note" style="margin-top:12px">
+            Los datos quedan guardados solo en este navegador mediante almacenamiento local.
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="card">
+      <div class="section-title">
+        <h2 id="mainTitle">Entrenamiento</h2>
+        <div class="small" id="mainMeta">Aún no hay un intento iniciado.</div>
+      </div>
+
+      <div id="studentPanel">
+        <div id="quizContainer"></div>
+        <div class="inner hidden" id="summaryBox">
+          <h3>Resumen del intento</h3>
+          <p id="summaryText"></p>
+          <div class="btnrow">
+            <button class="primary" id="retryBtn">Intentar nuevamente</button>
+            <button class="secondary" id="reviewBtn">Revisar respuestas</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="teacherPanel" class="hidden">
+        <div class="inner">
+          <h3>Estadísticas del curso</h3>
+          <div class="pillrow">
+            <div class="pill" id="attemptsPill">Intentos: 0</div>
+            <div class="pill" id="avgPill">Promedio: 0%</div>
+            <div class="pill" id="bestPill">Mejor: 0%</div>
+          </div>
+
+          <div style="margin-top:18px">
+            <h3>Errores típicos detectados</h3>
+            <table>
+              <thead>
+                <tr><th>Error</th><th>Frecuencia</th></tr>
+              </thead>
+              <tbody id="errorTable"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:18px">
+            <h3>Últimos resultados</h3>
+            <table>
+              <thead>
+                <tr><th>Estudiante</th><th>Dificultad</th><th>Puntaje</th><th>Tiempo</th><th>Fecha</th></tr>
+              </thead>
+              <tbody id="resultsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "ecuaciones_cuadraticas_stats_v2";
+
+let app = {
+  questions: [],
+  answers: [],
+  score: 0,
+  started: false,
+  timer: 0,
+  interval: null,
+  finished: false,
+  settings: {difficulty:"medium", questionCount:10, timeLimit:300, studentName:""}
+};
+
+const els = {
+  mode: document.getElementById("mode"),
+  studentControls: document.getElementById("studentControls"),
+  teacherControls: document.getElementById("teacherControls"),
+  studentPanel: document.getElementById("studentPanel"),
+  teacherPanel: document.getElementById("teacherPanel"),
+  studentName: document.getElementById("studentName"),
+  difficulty: document.getElementById("difficulty"),
+  questionCount: document.getElementById("questionCount"),
+  timeLimit: document.getElementById("timeLimit"),
+  startBtn: document.getElementById("startBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  retryBtn: document.getElementById("retryBtn"),
+  reviewBtn: document.getElementById("reviewBtn"),
+  exportBtn: document.getElementById("exportBtn"),
+  clearStatsBtn: document.getElementById("clearStatsBtn"),
+  timerPill: document.getElementById("timerPill"),
+  scorePill: document.getElementById("scorePill"),
+  progressText: document.getElementById("progressText"),
+  progressBar: document.getElementById("progressBar"),
+  quizContainer: document.getElementById("quizContainer"),
+  summaryBox: document.getElementById("summaryBox"),
+  summaryText: document.getElementById("summaryText"),
+  mainTitle: document.getElementById("mainTitle"),
+  mainMeta: document.getElementById("mainMeta"),
+  attemptsPill: document.getElementById("attemptsPill"),
+  avgPill: document.getElementById("avgPill"),
+  bestPill: document.getElementById("bestPill"),
+  errorTable: document.getElementById("errorTable"),
+  resultsTable: document.getElementById("resultsTable"),
+  teacherNotes: document.getElementById("teacherNotes")
+};
+
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function fmtTime(sec){
+  const m = String(Math.floor(sec/60)).padStart(2,"0");
+  const s = String(sec%60).padStart(2,"0");
+  return `${m}:${s}`;
+}
+function loadStats(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {results:[], errors:{}}; }
+  catch(e){ return {results:[], errors:{}}; }
+}
+function saveStats(stats){ localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); }
+
+function factorQuestion(difficulty){
+  let r1, r2, lead = 1, style = "standard";
+
+  if(difficulty === "basic"){
+    r1 = randInt(-6,6); r2 = randInt(-6,6); lead = 1;
+  } else if(difficulty === "medium"){
+    r1 = randInt(-9,9); r2 = randInt(-9,9);
+    lead = Math.random() < 0.2 ? 1 : 1;
+  } else {
+    r1 = randInt(-9,9); r2 = randInt(-9,9);
+    lead = 1;
+    style = Math.random() < 0.35 ? "difference" : "standard";
+    if(style === "difference"){
+      const k = randInt(2,10);
+      return {
+        eq: `x² - ${k*k} = 0`,
+        solutions: [k, -k],
+        type: "diferencia de cuadrados",
+        hint: "Recuerda: x² - a² = (x-a)(x+a).",
+        errorTag: "diferencia_de_cuadrados"
+      };
+    }
+  }
+
+  const b = -(r1+r2);
+  const c = r1*r2;
+  const eq = `x² ${b>=0?"+":""}${b}x ${c>=0?"+":""}${c} = 0`;
+
+  return {
+    eq,
+    solutions:[r1,r2],
+    type: r1===r2 ? "raíz doble" : "factorización simple",
+    hint: "Busca dos números que se multipliquen para dar c y se sumen para dar b.",
+    errorTag: "signos_y_factorizacion"
+  };
+}
+
+function buildDistractors(q){
+  const [a,b] = q.solutions;
+  const set = new Set();
+  const list = [];
+
+  function pushPair(x,y,tag){
+    const key = [x,y].join(",");
+    const alt = [y,x].join(",");
+    if(set.has(key) || set.has(alt)) return;
+    set.add(key);
+    list.push({text:`x = ${x}, x = ${y}`, pair:[x,y], tag});
+  }
+
+  pushPair(a,b,"correct");
+  pushPair(-a,-b,"cambio de signo en ambas raíces");
+  pushPair(a,-b,"error de signo en una raíz");
+  pushPair(-a,b,"error de signo en una raíz");
+  pushPair(a+b, a-b, "suma y diferencia mal interpretadas");
+  pushPair(0, a+b, "uso indebido del coeficiente b");
+  pushPair(a*b, 1, "confusión entre producto y raíces");
+  pushPair(a===b?a+1:a, b===a?b-1:b, "cálculo parcial");
+
+  return shuffle(list).slice(0,4);
+}
+
+function generateQuiz(){
+  const count = Number(app.settings.questionCount);
+  app.questions = [];
+  for(let i=0;i<count;i++){
+    const q = factorQuestion(app.settings.difficulty);
+    const opts = buildDistractors(q);
+    if(!opts.some(o => o.tag==="correct")){
+      opts[0] = {text:`x = ${q.solutions[0]}, x = ${q.solutions[1]}`, pair:q.solutions, tag:"correct"};
+    }
+    app.questions.push({...q, options:opts});
+  }
+  app.answers = new Array(count).fill(null);
+  app.score = 0;
+  app.finished = false;
+}
+
+function renderQuiz(){
+  els.quizContainer.innerHTML = "";
+  app.questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "question";
+    div.innerHTML = `
+      <div class="qhead">
+        <div class="badge">${i+1}</div>
+        <div>
+          <div><strong>${q.eq}</strong></div>
+          <div class="small">Tipo: ${q.type}</div>
+        </div>
+      </div>
+      <div class="options">
+        ${q.options.map((o, j)=>`<button class="option" data-q="${i}" data-o="${j}">${o.text}</button>`).join("")}
+      </div>
+      <div class="feedback" id="fb-${i}"></div>
+    `;
+    els.quizContainer.appendChild(div);
+  });
+
+  document.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", answerQuestion));
+  updateHUD();
+}
+
+function answerQuestion(e){
+  if(app.finished) return;
+  const btn = e.currentTarget;
+  const qIndex = Number(btn.dataset.q);
+  const oIndex = Number(btn.dataset.o);
+  if(app.answers[qIndex] !== null) return;
+
+  const q = app.questions[qIndex];
+  const choice = q.options[oIndex];
+  const isCorrect = choice.tag === "correct";
+  app.answers[qIndex] = oIndex;
+  if(isCorrect) app.score++;
+
+  const parent = btn.closest(".question");
+  const buttons = parent.querySelectorAll(".option");
+  const fb = parent.querySelector(".feedback");
+
+  buttons.forEach((b, idx)=>{
+    b.disabled = true;
+    const opt = q.options[idx];
+    if(opt.tag === "correct") b.classList.add("correct");
+  });
+  if(!isCorrect) btn.classList.add("incorrect");
+
+  fb.className = `feedback show ${isCorrect ? "ok":"bad"}`;
+  fb.innerHTML = isCorrect
+    ? `✔ Correcta. ${q.hint}`
+    : `✘ Incorrecta. Error típico detectado: <strong>${choice.tag}</strong>. ${q.hint}`;
+
+  updateHUD();
+  if(app.answers.every(a => a !== null)) finishQuiz();
+}
+
+function updateHUD(){
+  const answered = app.answers.filter(a => a !== null).length;
+  const total = app.questions.length || 0;
+  const percentProgress = total ? Math.round((answered/total)*100) : 0;
+  els.scorePill.textContent = `Puntaje: ${app.score}/${total}`;
+  els.progressText.textContent = `Progreso: ${percentProgress}%`;
+  els.progressBar.style.width = percentProgress + "%";
+  els.mainMeta.textContent = app.started
+    ? `Respondidas: ${answered} de ${total} · Dificultad: ${app.settings.difficulty}`
+    : "Aún no hay un intento iniciado.";
+}
+
+function startQuiz(){
+  app.settings = {
+    difficulty: els.difficulty.value,
+    questionCount: Number(els.questionCount.value),
+    timeLimit: Number(els.timeLimit.value),
+    studentName: els.studentName.value.trim() || "Sin nombre"
+  };
+  app.timer = 0;
+  app.started = true;
+  els.summaryBox.classList.add("hidden");
+  generateQuiz();
+  renderQuiz();
+  clearInterval(app.interval);
+  app.interval = setInterval(()=>{
+    app.timer++;
+    if(app.settings.timeLimit > 0){
+      const remaining = Math.max(app.settings.timeLimit - app.timer, 0);
+      els.timerPill.textContent = `Tiempo: ${fmtTime(remaining)}`;
+      if(remaining <= 0){ finishQuiz(true); }
+    } else {
+      els.timerPill.textContent = `Tiempo: ${fmtTime(app.timer)}`;
+    }
+  },1000);
+  els.mainTitle.textContent = "Entrenamiento en curso";
+}
+
+function finishQuiz(timeout=false){
+  if(app.finished) return;
+  app.finished = true;
+  clearInterval(app.interval);
+
+  document.querySelectorAll(".option").forEach(btn => btn.disabled = true);
+
+  const total = app.questions.length;
+  const percent = Math.round((app.score/total)*100);
+  let msg = "Debes reforzar factorización y manejo de signos.";
+  if(percent >= 90) msg = "Excelente dominio del procedimiento.";
+  else if(percent >= 75) msg = "Buen nivel, con pocos errores.";
+  else if(percent >= 60) msg = "Nivel intermedio; conviene reforzar distractores de signo y producto.";
+
+  els.summaryBox.classList.remove("hidden");
+  els.summaryText.innerHTML = `
+    <strong>Resultado:</strong> ${app.score}/${total} (${percent}%).<br>
+    <strong>Tiempo utilizado:</strong> ${app.settings.timeLimit > 0 ? fmtTime(Math.min(app.timer, app.settings.timeLimit)) : fmtTime(app.timer)}.<br>
+    ${timeout ? "<strong>El tiempo se agotó.</strong><br>" : ""}
+    ${msg}
+  `;
+  els.mainTitle.textContent = "Intento finalizado";
+
+  persistResult(percent, timeout);
+  refreshTeacherPanel();
+}
+
+function persistResult(percent, timeout){
+  const stats = loadStats();
+  const errors = {};
+  app.answers.forEach((ans, idx)=>{
+    if(ans === null) return;
+    const chosen = app.questions[idx].options[ans];
+    if(chosen.tag !== "correct"){
+      errors[chosen.tag] = (errors[chosen.tag] || 0) + 1;
+      stats.errors[chosen.tag] = (stats.errors[chosen.tag] || 0) + 1;
+    }
+  });
+
+  stats.results.unshift({
+    student: app.settings.studentName,
+    difficulty: app.settings.difficulty,
+    score: `${app.score}/${app.questions.length}`,
+    percent,
+    time: app.settings.timeLimit > 0 ? fmtTime(Math.min(app.timer, app.settings.timeLimit)) : fmtTime(app.timer),
+    timestamp: new Date().toLocaleString("es-CL"),
+    timeout
+  });
+
+  stats.results = stats.results.slice(0,100);
+  saveStats(stats);
+}
+
+function resetApp(){
+  clearInterval(app.interval);
+  app = {
+    questions: [],
+    answers: [],
+    score: 0,
+    started: false,
+    timer: 0,
+    interval: null,
+    finished: false,
+    settings: {difficulty:"medium", questionCount:10, timeLimit:300, studentName:""}
+  };
+  els.quizContainer.innerHTML = "";
+  els.summaryBox.classList.add("hidden");
+  els.timerPill.textContent = "Tiempo: 00:00";
+  els.scorePill.textContent = "Puntaje: 0/0";
+  els.progressText.textContent = "Progreso: 0%";
+  els.progressBar.style.width = "0%";
+  els.mainTitle.textContent = "Entrenamiento";
+  els.mainMeta.textContent = "Aún no hay un intento iniciado.";
+}
+
+function switchMode(){
+  const teacher = els.mode.value === "teacher";
+  els.studentControls.classList.toggle("hidden", teacher);
+  els.teacherControls.classList.toggle("hidden", !teacher);
+  els.studentPanel.classList.toggle("hidden", teacher);
+  els.teacherPanel.classList.toggle("hidden", !teacher);
+  els.mainTitle.textContent = teacher ? "Panel docente" : "Entrenamiento";
+  els.mainMeta.textContent = teacher ? "Resumen de resultados guardados localmente." : "Aún no hay un intento iniciado.";
+  refreshTeacherPanel();
+}
+
+function refreshTeacherPanel(){
+  const stats = loadStats();
+  const results = stats.results || [];
+  const avg = results.length ? Math.round(results.reduce((a,b)=>a + b.percent,0)/results.length) : 0;
+  const best = results.length ? Math.max(...results.map(r=>r.percent)) : 0;
+
+  els.attemptsPill.textContent = `Intentos: ${results.length}`;
+  els.avgPill.textContent = `Promedio: ${avg}%`;
+  els.bestPill.textContent = `Mejor: ${best}%`;
+
+  const errorEntries = Object.entries(stats.errors || {}).sort((a,b)=>b[1]-a[1]);
+  els.errorTable.innerHTML = errorEntries.length
+    ? errorEntries.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("")
+    : `<tr><td colspan="2">Sin datos aún.</td></tr>`;
+
+  els.resultsTable.innerHTML = results.length
+    ? results.slice(0,20).map(r=>`<tr><td>${r.student}</td><td>${r.difficulty}</td><td>${r.score} (${r.percent}%)</td><td>${r.time}</td><td>${r.timestamp}</td></tr>`).join("")
+    : `<tr><td colspan="5">No hay resultados guardados.</td></tr>`;
+}
+
+function exportCSV(){
+  const stats = loadStats();
+  const rows = [["Estudiante","Dificultad","Puntaje","Porcentaje","Tiempo","Fecha","TiempoAgotado"]];
+  (stats.results || []).forEach(r=>{
+    rows.push([r.student,r.difficulty,r.score,r.percent + "%",r.time,r.timestamp,r.timeout ? "Sí":"No"]);
+  });
+  const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "estadisticas_ecuaciones_cuadraticas.csv";
+  a.click();
+}
+
+function clearStats(){
+  if(!confirm("¿Seguro que deseas borrar todas las estadísticas guardadas en este navegador?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  refreshTeacherPanel();
+}
+
+els.mode.addEventListener("change", switchMode);
+els.startBtn.addEventListener("click", startQuiz);
+els.resetBtn.addEventListener("click", resetApp);
+els.retryBtn.addEventListener("click", startQuiz);
+els.reviewBtn.addEventListener("click", ()=>window.scrollTo({top:0, behavior:"smooth"}));
+els.exportBtn.addEventListener("click", exportCSV);
+els.clearStatsBtn.addEventListener("click", clearStats);
+
+refreshTeacherPanel();
+switchMode();
+</script>
+</body>
+</html>
